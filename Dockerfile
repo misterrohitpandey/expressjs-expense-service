@@ -10,7 +10,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # Copy the application source files and static pages into the image.
-COPY expensemodel.js nodeserver.js ./
+COPY expensemodel.js expressserver.js ./
 COPY pages ./pages
 
 # Document the port used by the HTTP server.

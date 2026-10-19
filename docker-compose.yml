@@ -9,7 +9,7 @@ services:
 
     # Provide the database connection string to the API container.
     environment:
-      MONGODB_URI: mongodb://mongo:27017/expenseDB
+      MONGODB_URI: mongodb://mongo:27017/expenseDBExpress
 
     # Start the API only after MongoDB reports healthy.
     depends_on:

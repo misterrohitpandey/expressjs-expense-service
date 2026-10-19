@@ -4,7 +4,7 @@ import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 
 // Third party library imports
-import expenseModel from "./expensemodel.js";
+import expenseModel from "./models/expensemodel.js";
 
 const server = http.createServer((req, res) => {
   // Setting the response header to indicate HTML content

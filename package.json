@@ -2,6 +2,14 @@
   "name": "expressjs-expense-service",
   "version": "1.0.0",
   "description": "Expense service using expressjs",
+  "homepage": "https://github.com/misterrohitpandey/expressjs-expense-service#readme",
+  "bugs": {
+    "url": "https://github.com/misterrohitpandey/expressjs-expense-service/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misterrohitpandey/expressjs-expense-service.git"
+  },
   "license": "ISC",
   "author": "Rohit",
   "type": "module",
@@ -11,7 +19,10 @@
     "start": "node expressserver.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "chalk": "^5.6.2",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.9.1"
   }
 }
