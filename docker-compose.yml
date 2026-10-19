@@ -1,0 +1,38 @@
+services:
+  api:
+    # Build the API image from the Dockerfile in the repository root.
+    build: .
+    container_name: expense-api
+    # Publish the application on port 3000 of the host.
+    ports:
+      - "3000:3000"
+
+    # Provide the database connection string to the API container.
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/expenseDB
+
+    # Start the API only after MongoDB reports healthy.
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # MongoDB container image, persistent storage, and readiness check.
+  mongo:
+    image: mongo:8
+    container_name: expense-mongo
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "127.0.0.1:27018:27017"
+    # Mark MongoDB healthy after mongosh can successfully ping the database.
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+# Named volume for database files; data remains when the container is recreated.
+volumes:
+  mongo-data:
