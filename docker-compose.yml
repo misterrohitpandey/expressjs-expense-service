@@ -6,11 +6,22 @@ services:
     # Publish the application on port 3000 of the host.
     ports:
       - "3000:3000"
-
+    develop:
+      watch:
+        # Sync source changes and restart the API process after each change.
+        - action: sync+restart
+          path: . # Your local source code folder
+          target: /app # The WORKDIR path inside the container
+          ignore:
+            - node_modules/
+        # Rebuild the image when dependency manifests change.
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: package-lock.json
     # Provide the database connection string to the API container.
     environment:
       MONGODB_URI: mongodb://mongo:27017/expenseDBExpress
-
     # Start the API only after MongoDB reports healthy.
     depends_on:
       mongo:

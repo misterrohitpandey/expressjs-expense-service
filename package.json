@@ -16,7 +16,8 @@
   "main": "expressserver.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node expressserver.js"
+    "start": "node expressserver.js",
+    "watch": "node --watch --watch-path=. expressserver.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

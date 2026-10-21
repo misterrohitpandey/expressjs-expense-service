@@ -6,12 +6,13 @@ WORKDIR /app
 
 # Copy dependency manifests first to reuse the install layer when app code changes.
 COPY package.json package-lock.json ./
+
 # Install only production dependencies.
 RUN npm ci --omit=dev
 
-# Copy the application source files and static pages into the image.
-COPY expensemodel.js expressserver.js ./
-COPY pages ./pages
+# Copy the application files into the image. The .dockerignore file excludes
+# local dependencies, Git metadata, and environment files.
+COPY . .
 
 # Document the port used by the HTTP server.
 EXPOSE 3000

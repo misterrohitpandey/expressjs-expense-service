@@ -4,7 +4,39 @@ import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 
 // Third party library imports
+import express from "express";
+import connectDB from "./config/database.js"; // Importing the database connection function
+import authRoutes from "./routes/authRoutes.js";
+import pageRoutes from "./routes/pageRoutes.js";
 import expenseModel from "./models/expensemodel.js";
+
+//--------------- Create an instance of the Express application -----------------//
+const app = express();
+
+// Middleware to parse JSON request bodies
+app.use(express.json());
+
+// Mounting the authRoutes at the /auth path
+app.use("/auth", authRoutes);
+app.use(pageRoutes);
+
+const PORT = process.env.PORT || 3000;
+
+const startServer = async () => {
+  try {
+    await connectDB(); // Call the database connection function before creating the Express app
+
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start the application:", error);
+    process.exit(1);
+  }
+};
+
+startServer(); // Start the server and connect to the database //
+//------------------- End of Express server setup -------------------//
 
 const server = http.createServer((req, res) => {
   // Setting the response header to indicate HTML content
@@ -110,6 +142,6 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(3000, () => {
+/* server.listen(3000, () => {
   console.log("Server running at http://localhost:3000/");
-});
+}); */
