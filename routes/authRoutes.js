@@ -21,17 +21,17 @@ router.post("/register", async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     // Check if the email already exists in the database
-    UserModel.findOne({ email: normalizedEmail }).then((existingUser) => {
-      if (existingUser) {
-        return res.status(400).json({ message: "Email already exists" });
-      }
-    });
+    const existingUser = await UserModel.findOne({ email: normalizedEmail });
+
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already exists" });
+    }
 
     // Hash the password before saving to the database
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // Create a new user instance
-    const user = UserModel.create({
+    const user = await UserModel.create({
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
