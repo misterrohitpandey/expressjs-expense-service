@@ -22,6 +22,7 @@ services:
     # Provide the database connection string to the API container.
     environment:
       MONGODB_URI: mongodb://mongo:27017/expenseDBExpress
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
     # Start the API only after MongoDB reports healthy.
     depends_on:
       mongo:

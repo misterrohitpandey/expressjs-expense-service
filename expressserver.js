@@ -1,6 +1,7 @@
 // Node.js built-in module imports
 
 // Third party library imports
+import "dotenv/config";
 import express from "express";
 import connectDB from "./config/database.js"; // Importing the database connection function
 import authRoutes from "./routes/authRoutes.js";
