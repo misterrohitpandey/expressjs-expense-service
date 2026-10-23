@@ -103,7 +103,7 @@ router.post("/login", async (req, res) => {
      *
      * 2. Docker Containers:
      *    Variables are injected into `process.env` by Docker Compose.
-     *    A placeholder JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set} must be defined under environment: in the `docker-compose.yml` file,
+     *    A placeholder JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set} must be defined under "environment:" in the `docker-compose.yml` file,
      *    which automatically picks up the value from the local environment file and passes it to the container
      *    runtime before the application launches.
      */
