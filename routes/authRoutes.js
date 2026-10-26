@@ -1,7 +1,7 @@
 import express from "express";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import UserModel from "../models/usermodel.js";
+import generateToken from "../utils/generateToken.js";
 
 const router = express.Router();
 
@@ -78,12 +78,12 @@ router.post("/login", async (req, res) => {
       "+password",
     );
 
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    if (
+      !user ||
+      !user.password ||
+      !(await bcrypt.compare(password, user.password))
+    ) {
       return res.status(401).json({ message: "Invalid email or password" });
-    }
-
-    if (!process.env.JWT_SECRET) {
-      return res.status(500).json("JWT_SECRET environment variable is missing");
     }
 
     // If login is successful, you can generate a JWT token here. Never put the password in payload.
@@ -107,15 +107,7 @@ router.post("/login", async (req, res) => {
      *    which automatically picks up the value from the local environment file and passes it to the container
      *    runtime before the application launches.
      */
-    const token = jwt.sign(
-      {
-        userId: user._id,
-        email: user.email,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-    );
+    const token = generateToken(user);
 
     return res.status(200).json({
       message: "Login successful",
