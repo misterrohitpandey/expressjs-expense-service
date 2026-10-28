@@ -7,7 +7,7 @@ import connectDB from "./config/database.js"; // Importing the database connecti
 import authRoutes from "./routes/authRoutes.js";
 import pageRoutes from "./routes/pageRoutes.js";
 import expenseRoutes from "./routes/expenseRoutes.js";
-import session from "express-session";
+import sessionConfig from "./config/sessionConfig.js";
 
 //--------------- Create an instance of the Express application -----------------//
 const app = express();
@@ -17,20 +17,7 @@ const app = express();
 app.use(express.json());
 
 // Configure server-side sessions to securely store temporary OAuth state and PKCE data across Google's redirect.
-app.use(
-  session({
-    name: "expense.sid",
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      secure: false, // Local http development only
-      sameSite: "lax",
-      maxAge: 10 * 60 * 1000, // 10 minutes
-    },
-  }),
-);
+app.use(sessionConfig);
 
 // Mounting the routes
 app.use("/auth", authRoutes); // authRoutes at the /auth path
