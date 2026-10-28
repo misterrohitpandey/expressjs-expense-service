@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import pageRoutes from "./routes/pageRoutes.js";
 import expenseRoutes from "./routes/expenseRoutes.js";
 import sessionConfig from "./config/sessionConfig.js";
+import googleAuthRoutes from "./routes/googleAuthRoutes.js";
 
 //--------------- Create an instance of the Express application -----------------//
 const app = express();
@@ -23,6 +24,7 @@ app.use(sessionConfig);
 app.use("/auth", authRoutes); // authRoutes at the /auth path
 app.use(pageRoutes);
 app.use("/expenses", expenseRoutes);
+app.use("/auth", googleAuthRoutes);
 
 // THE GLOBAL 404 CATCH-ALL
 app.use((req, res, next) => {
