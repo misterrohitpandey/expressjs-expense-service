@@ -1,11 +1,13 @@
 import express from "express";
 import * as oidc from "openid-client";
-import getGoogleConfig from "../config/googleOAuth";
+import getGoogleConfig from "../config/googleOAuth.js";
+import User from "../models/usermodel.js";
+import generateToken from "../utils/generateToken.js";
 
 const router = express.Router();
 
 // Start Google OAuth login
-router.get("/google", async (req, res) => {
+router.get("/google", async (req, res, next) => {
   try {
     const config = await getGoogleConfig();
 
@@ -40,7 +42,7 @@ router.get("/google", async (req, res) => {
 });
 
 // Handle Google's callback
-router.get("/google/callback", async (req, res) => {
+router.get("/google/callback", async (req, res, next) => {
   try {
     const config = await getGoogleConfig();
 
@@ -64,16 +66,64 @@ router.get("/google/callback", async (req, res) => {
       expectedNonce: oauthSession.nonce,
     });
 
+    // ---------- User lookup/creation and app JWT issuance come next. ---------- //
+    // Read claims from the validated ID token
+    const claims = tokens.claims();
+
+    if (!claims.sub || !claims.email || claims.email_verified !== true) {
+      return res
+        .status(401)
+        .json({ message: "Google account identity could not be verified." });
+    }
+
+    // Find an existing user by Google's unique subject ID
+    const user = await User.findOne({ googleId: claims.sub });
+
+    if (!User) {
+      // Check whether this email belongs to an existing account
+      user = await User.findOne({ email: claims.email.toLowerCase() });
+
+      if (user) {
+        return res.status(409).json({
+          message:
+            "An account with this email already exists. Sign in using your existing login method before linking Google.",
+        });
+      }
+
+      // Create a new Google-only user
+      user = await User.create({
+        name: claims.name || claims.email,
+        email: claims.email.toLowerCase(),
+        googleId: claims.sub,
+        role: "user",
+      });
+    }
+
     // Remove temporary OAuth values after successful validation
     delete req.session.googleOAuth;
 
-    // User lookup/creation and app JWT issuance come next.
-    res.status(200).json({
+    // Issue our application's JWT
+    const appToken = generateToken(user);
+
+    return res.status(200).json({
+      message: "Google login successful",
+      token: appToken,
+      tokenType: "Bearer",
+      expiresIn: 3600,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+
+    /* res.status(200).json({
       message:
         "Google authentication succeeded. User/JWT integration is the next step.",
       authenticated: true,
       hasIdToken: Boolean(tokens.id_token),
-    });
+    }); */
   } catch (error) {
     next(error);
   }
