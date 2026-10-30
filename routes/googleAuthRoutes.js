@@ -77,9 +77,9 @@ router.get("/google/callback", async (req, res, next) => {
     }
 
     // Find an existing user by Google's unique subject ID
-    const user = await User.findOne({ googleId: claims.sub });
+    let user = await User.findOne({ googleId: claims.sub });
 
-    if (!User) {
+    if (!user) {
       // Check whether this email belongs to an existing account
       user = await User.findOne({ email: claims.email.toLowerCase() });
 

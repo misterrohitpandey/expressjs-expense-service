@@ -23,6 +23,9 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/expenseDBExpress
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET must be set}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:?GOOGLE_CALLBACK_URL must be set}
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set}
     # Start the API only after MongoDB reports healthy.
     depends_on:
