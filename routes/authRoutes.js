@@ -1,7 +1,7 @@
 import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import UserModel from "../models/usermodel.js";
+import UserModel from "../models/userModel.js";
 
 const router = express.Router();
 
