@@ -7,8 +7,11 @@ import connectDB from "./config/database.js"; // Importing the database connecti
 import authRoutes from "./routes/authRoutes.js";
 import pageRoutes from "./routes/pageRoutes.js";
 import expenseRoutes from "./routes/expenseRoutes.js";
+import { connectProducer, disconnectProducer } from "./kafka/producer.js";
 
-//--------------- Create an instance of the Express application -----------------//
+//--------------- Start of Express server setup -----------------//
+
+// Create an instance of the Express application
 const app = express();
 
 // Middleware to parse JSON request bodies.
@@ -31,6 +34,8 @@ const startServer = async () => {
   try {
     await connectDB(); // Call the database connection function before creating the Express app
 
+    await connectProducer(); // Connect the Kafka producer before starting the server
+
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
@@ -40,5 +45,24 @@ const startServer = async () => {
   }
 };
 
+// Graceful shutdown producer connection on SIGINT and SIGTERM signals
+const shutdown = async (signal) => {
+  console.log(`${signal} received. Shutting down the Express server...`);
+
+  try {
+    await disconnectProducer();
+    console.log("Kafka producer disconnected successfully.");
+
+    process.exit(0);
+  } catch (error) {
+    console.error("Error during graceful shutdown:", error);
+    process.exit(1);
+  }
+};
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+
 startServer(); // Start the server and connect to the database //
+
 //------------------- End of Express server setup -------------------//

@@ -2,6 +2,7 @@ import express from "express";
 import ExpenseModel from "../models/expensemodel.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import authorizeRole from "../middleware/authorizeRole.js";
+import { publishMessage } from "../kafka/producer.js";
 
 const router = express.Router();
 
@@ -67,6 +68,19 @@ router.post(
         amount,
         userId: req.user.userId,
       });
+
+      // Publish 'ExpenseCreated' event to Kafka
+      await publishMessage("expense-events", {
+        eventType: "ExpenseCreated",
+        message: {
+          expenseId: newExpense._id,
+          name: newExpense.name,
+          amount: newExpense.amount,
+          userId: newExpense.userId,
+          createdAt: newExpense.createdAt,
+        },
+      });
+
       res
         .status(201)
         .json({ message: "Expense created successfully", expense: newExpense });

@@ -15,10 +15,10 @@ const startExpenseWorker = async () => {
     // Thus stated here to let people know consumer is ready although it is about to be ready.
     console.log("Expense Worker started. Waiting for events...");
 
-    await startConsumer(({ topic, partitions, offset, event }) => {
+    await startConsumer(({ topic, partition, offset, event }) => {
       console.log("Processing Expense Event:", {
         topic,
-        partitions,
+        partition,
         offset,
         event,
       });
@@ -39,6 +39,8 @@ const shutdown = async () => {
   }
 };
 
+// SIGINT is typically sent when you press Ctrl+C in a terminal,
+// while SIGTERM is commonly sent by a process manager or container runtime to request a graceful stop.
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 
