@@ -5,8 +5,14 @@ import {
   disconnectConsumer,
 } from "../kafka/consumer.js";
 
+import connectDB from "../config/database.js";
+
+import processedEventModel from "../models/processedEventModel.js";
+
 const startExpenseWorker = async () => {
   try {
+    await connectDB(); // Connect worker to MongoDB
+
     await connectConsumer();
 
     await subscribeToTopic("expense-events");
@@ -15,12 +21,29 @@ const startExpenseWorker = async () => {
     // Thus stated here to let people know consumer is ready although it is about to be ready.
     console.log("Expense Worker started. Waiting for events...");
 
-    await startConsumer(({ topic, partition, offset, event }) => {
+    await startConsumer(async ({ topic, partition, offset, event }) => {
+      // Check whether this event has already been processed.
+      const alreadyProcessed = await processedEventModel.findOne({
+        eventId: event.eventId,
+      });
+
+      if (alreadyProcessed) {
+        console.log("Duplicate event skipped:", event.eventId);
+        return;
+      }
+
+      // Process the event.
       console.log("Processing Expense Event:", {
         topic,
         partition,
         offset,
         event,
+      });
+
+      // Record the successfully processed event to avoid duplicacy.
+      await processedEventModel.create({
+        eventId: event.eventId,
+        eventType: event.eventType,
       });
     });
   } catch (error) {

@@ -83,6 +83,7 @@ services:
     command: node worker/expenseConsumer.js
     environment:
       KAFKA_BROKER: ${KAFKA_BROKER:?KAFKA_BROKER must be set}
+      MONGODB_URI: mongodb://mongo:27017/expenseDBExpress
     depends_on:
       - kafka
 

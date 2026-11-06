@@ -3,6 +3,7 @@ import ExpenseModel from "../models/expensemodel.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import authorizeRole from "../middleware/authorizeRole.js";
 import { publishMessage } from "../kafka/producer.js";
+import crypto from "node:crypto";
 
 const router = express.Router();
 
@@ -71,8 +72,9 @@ router.post(
 
       // Publish 'ExpenseCreated' event to Kafka
       await publishMessage("expense-events", {
+        eventId: crypto.randomUUID(),
         eventType: "ExpenseCreated",
-        message: {
+        data: {
           expenseId: newExpense._id,
           name: newExpense.name,
           amount: newExpense.amount,
