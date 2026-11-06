@@ -77,6 +77,15 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
 
+  expense-worker:
+    build: .
+    container_name: expense-worker
+    command: node worker/expenseConsumer.js
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER:?KAFKA_BROKER must be set}
+    depends_on:
+      - kafka
+
 # Named volume for database files; data remains when the container is recreated.
 volumes:
   mongo-data:
