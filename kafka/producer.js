@@ -25,4 +25,16 @@ export const publishMessage = async (topic, message) => {
   });
 };
 
+// Publish a failed event to the dead-letter queue (DLQ) topic for later inspection.
+export const publishToDLQ = async (topic, event, error) => {
+  await publishMessage("expense-events.DLQ", {
+    ...event,
+    originalTopic: topic,
+    failedAt: new Date().toISOString(),
+    failureReason: error.message,
+  });
+
+  console.log("Event published to DLQ:", event.eventId);
+};
+
 export default producer;

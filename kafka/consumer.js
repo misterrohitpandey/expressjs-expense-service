@@ -1,4 +1,5 @@
 import kafkaClient from "../config/kafka.js";
+import { publishToDLQ } from "./producer.js";
 
 const consumer = kafkaClient.consumer({ groupId: "expense-workers" });
 
@@ -14,12 +15,47 @@ export const subscribeToTopic = async (topic, fromBeginning = true) => {
   });
 };
 
+const retryMessageHandler = async (messageHandler, payload) => {
+  const maxAttempts = 3;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      await messageHandler(payload);
+      return;
+    } catch (error) {
+      console.log(
+        `Event processing failed. Attempt ${attempt}/${maxAttempts}:`,
+        error.message,
+      );
+
+      if (attempt === maxAttempts) {
+        console.log("Maximum retry attempts reached. Publishing event to DLQ.");
+
+        await publishToDLQ(payload.topic, payload.event, error);
+        return;
+      }
+
+      const delay = 1000 * 2 ** (attempt - 1);
+
+      console.log(`Retrying event in ${delay / 1000} seconds...`);
+
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+};
+
 export const startConsumer = async (messageHandler) => {
   await consumer.run({
     eachMessage: async ({ topic, partition, message }) => {
       const event = JSON.parse(message.value.toString());
 
-      await messageHandler({ topic, partition, offset: message.offset, event });
+      // Use the retryMessageHandler to process the message with retries.
+      await retryMessageHandler(messageHandler, {
+        topic,
+        partition,
+        offset: message.offset,
+        event,
+      });
     },
   });
 };
