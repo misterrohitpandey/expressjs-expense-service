@@ -23,6 +23,7 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/expenseDBExpress
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      #REPLAY_EVENT_ID: "2e4b66c4-88ab-4b24-87bf-8a66e9ae8fd3"
     # Start the API only after MongoDB reports healthy.
     depends_on:
       mongo:
