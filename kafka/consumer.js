@@ -3,9 +3,20 @@ import { publishToDLQ } from "./producer.js";
 
 const consumer = kafkaClient.consumer({ groupId: "expense-workers" });
 
+consumer.on(consumer.events.CONNECT, () => {
+  console.log("Kafka consumer connected successfully");
+});
+
+consumer.on(consumer.events.DISCONNECT, () => {
+  console.log("Kafka consumer disconnected");
+});
+
+consumer.on(consumer.events.CRASH, (event) => {
+  console.error("Kafka consumer crashed:", event.payload.error);
+});
+
 export const connectConsumer = async () => {
   await consumer.connect();
-  console.log("Kafka consumer connected successfully");
 };
 
 export const subscribeToTopic = async (topic, fromBeginning = true) => {
@@ -61,6 +72,7 @@ export const startConsumer = async (messageHandler) => {
 };
 
 export const disconnectConsumer = async () => {
+  await consumer.stop();
   await consumer.disconnect();
 };
 

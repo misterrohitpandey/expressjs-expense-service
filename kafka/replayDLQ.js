@@ -9,6 +9,7 @@ const replayDLQ = async () => {
   const consumer = kafkaClient.consumer({
     groupId: `expense-dlq-replay-${Date.now()}`,
   });
+
   let consumerConnected = false;
   let producerConnected = false;
 

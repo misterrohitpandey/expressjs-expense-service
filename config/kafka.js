@@ -4,6 +4,12 @@ import { Kafka } from "kafkajs";
 const kafkaClient = new Kafka({
   clientId: "expense-api",
   brokers: [process.env.KAFKA_BROKER || "kafka:9092"],
+
+  retry: {
+    initialRetryTime: 300,
+    retries: 8,
+    maxRetryTime: 30000,
+  },
 });
 
 export default kafkaClient;

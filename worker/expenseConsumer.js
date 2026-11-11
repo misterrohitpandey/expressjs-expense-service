@@ -13,9 +13,11 @@ import {
   publishToDLQ,
 } from "../kafka/producer.js";
 
-import connectDB from "../config/database.js";
+import connectDB, { disconnectDB } from "../config/database.js";
 import processedEventModel from "../models/processedEventModel.js";
 import { createTopic } from "../kafka/topicAdmin.js";
+
+let isShuttingDown = false;
 
 // Start the worker by connecting to MongoDB and Kafka before consuming messages.
 const startExpenseWorker = async () => {
@@ -74,14 +76,29 @@ const startExpenseWorker = async () => {
 
 // Gracefully close Kafka resources when the process is being terminated.
 const shutdown = async () => {
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
   console.log("Shutting down Expense Worker...");
 
   try {
+    console.log("Stopping Kafka consumer...");
     await disconnectConsumer();
+    console.log("Kafka consumer disconnected.");
+
+    console.log("Disconnecting Kafka producer...");
     await disconnectProducer();
-  } finally {
-    process.exit(0);
+    console.log("Kafka producer disconnected.");
+
+    console.log("Disconnecting MongoDB...");
+    await disconnectDB();
+    console.log("MongoDB disconnected.");
+  } catch (error) {
+    console.error("Shutdown error:", error);
+    process.exitCode = 1;
   }
+
+  console.log("Expense Worker shut down successfully.");
 };
 
 // SIGINT is typically sent when you press Ctrl+C in a terminal,

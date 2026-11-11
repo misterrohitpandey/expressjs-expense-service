@@ -13,4 +13,9 @@ const connectDB = async () => {
   }
 };
 
+export const disconnectDB = async () => {
+  await mongoose.disconnect();
+  console.log("Disconnected from MongoDB successfully");
+};
+
 export default connectDB;

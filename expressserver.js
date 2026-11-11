@@ -3,7 +3,7 @@
 // Third party library imports
 import "dotenv/config";
 import express from "express";
-import connectDB from "./config/database.js"; // Importing the database connection function
+import connectDB, { disconnectDB } from "./config/database.js"; // Importing the database connection function
 import authRoutes from "./routes/authRoutes.js";
 import pageRoutes from "./routes/pageRoutes.js";
 import expenseRoutes from "./routes/expenseRoutes.js";
@@ -30,13 +30,15 @@ app.use((req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 
+let server;
+let isShuttingDown = false;
 const startServer = async () => {
   try {
     await connectDB(); // Call the database connection function before creating the Express app
 
     await connectProducer(); // Connect the Kafka producer before starting the server
 
-    app.listen(PORT, () => {
+    server = app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {
@@ -47,13 +49,30 @@ const startServer = async () => {
 
 // Graceful shutdown producer connection on SIGINT and SIGTERM signals
 const shutdown = async (signal) => {
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
   console.log(`${signal} received. Shutting down the Express server...`);
 
   try {
+    // Stop accepting new HTTP requests and wait for ongoing requests.
+    if (server) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => {
+          if (error) reject(error);
+          else resolve();
+        });
+      });
+
+      console.log("HTTP server closed successfully.");
+    }
+
     await disconnectProducer();
     console.log("Kafka producer disconnected successfully.");
 
-    process.exit(0);
+    await disconnectDB();
+
+    console.log("Express server shut down successfully.");
   } catch (error) {
     console.error("Error during graceful shutdown:", error);
     process.exit(1);

@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 
 const expenseSchema = mongoose.Schema(
   {
+    idempotencyKey: {
+      type: String,
+    },
     name: {
       type: String,
       required: true,
@@ -19,6 +22,16 @@ const expenseSchema = mongoose.Schema(
     },
   },
   { timestamps: true },
+);
+
+expenseSchema.index(
+  { userId: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      idempotencyKey: { $type: "string" },
+    },
+  },
 );
 
 const Expense = mongoose.model("expense", expenseSchema);

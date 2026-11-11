@@ -62,15 +62,37 @@ router.post(
   async (req, res) => {
     try {
       const { name, amount } = req.body;
-      // Note: Stream 'data' and 'end' events are not needed here because express.json() middleware already parses the request body
-      // and makes it available as req.body instead of stream reaching directly to this handler.
+      const idempotencyKey = req.headers["idempotency-key"];
+      const userId = req.user.userId;
+
+      if (!idempotencyKey) {
+        return res.status(400).json({
+          message: "Idempotency-Key header is required",
+        });
+      }
+
+      // Check whether this request was already processed.
+      const existingExpense = await ExpenseModel.findOne({
+        userId,
+        idempotencyKey,
+      });
+
+      if (existingExpense) {
+        return res.status(200).json({
+          message: "Expense already created",
+          expense: existingExpense,
+        });
+      }
+
+      // Create the expense.
       const newExpense = await ExpenseModel.create({
         name,
         amount,
-        userId: req.user.userId,
+        userId,
+        idempotencyKey,
       });
 
-      // Publish 'ExpenseCreated' event to Kafka
+      // Publish ExpenseCreated event to Kafka.
       await publishMessage("expense-events", {
         eventId: crypto.randomUUID(),
         eventType: "ExpenseCreated",
@@ -83,12 +105,31 @@ router.post(
         },
       });
 
-      res
-        .status(201)
-        .json({ message: "Expense created successfully", expense: newExpense });
+      return res.status(201).json({
+        message: "Expense created successfully",
+        expense: newExpense,
+      });
     } catch (error) {
+      // Handle concurrent requests using the same idempotency key.
+      if (error.code === 11000) {
+        const existingExpense = await ExpenseModel.findOne({
+          userId: req.user.userId,
+          idempotencyKey: req.headers["idempotency-key"],
+        });
+
+        if (existingExpense) {
+          return res.status(200).json({
+            message: "Expense already created",
+            expense: existingExpense,
+          });
+        }
+      }
+
       console.error("Error creating expense:", error);
-      res.status(500).json({ message: "Error creating expense" });
+
+      return res.status(500).json({
+        message: "Error creating expense",
+      });
     }
   },
 );
