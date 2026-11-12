@@ -1,6 +1,6 @@
-# ExpressJS Expense Service - Google OAuth 2.0
+# Express.js Expense Service - Google OAuth 2.0
 
-An ExpressJS API for user authentication and expense management. It uses MongoDB for persistence, JWTs to protect API routes, and Google OAuth 2.0 / OpenID Connect (OIDC) for Google sign-in. Docker Compose can run the API and MongoDB together.
+An Express.js API for user authentication and expense management. It uses MongoDB for persistence, JWTs to protect API routes, and Google OAuth 2.0 / OpenID Connect (OIDC) for Google sign-in. Docker Compose can run the API and MongoDB together.
 
 ## Requirements
 
