@@ -58,9 +58,35 @@ const retryMessageHandler = async (messageHandler, payload) => {
 export const startConsumer = async (messageHandler) => {
   await consumer.run({
     eachMessage: async ({ topic, partition, message }) => {
-      const event = JSON.parse(message.value.toString());
+      const rawMessage = message.value.toString();
 
-      // Use the retryMessageHandler to process the message with retries.
+      let event;
+
+      try {
+        event = JSON.parse(rawMessage);
+      } catch (error) {
+        console.error("Invalid JSON message received:", error.message);
+
+        // Route malformed messages to DLQ.
+        await publishToDLQ(
+          topic,
+          {
+            eventId: `malformed-${topic}-${partition}-${message.offset}`,
+            eventType: "MalformedMessage",
+            data: {
+              rawMessage,
+              partition,
+              offset: message.offset,
+            },
+          },
+          error,
+        );
+
+        console.log("Malformed message published to DLQ:", message.offset);
+        return;
+      }
+
+      // Process valid JSON messages with retries.
       await retryMessageHandler(messageHandler, {
         topic,
         partition,
