@@ -1,78 +1,38 @@
-# Node.js Expense Service
+# Google OAuth – Learning and Integration Notes
 
-A small HTTP service for storing and retrieving expenses with Node.js and MongoDB. The server uses Node's built-in `http` module and Mongoose for database access.
+This section covers Google sign-in concepts and the separate Google OAuth work associated with the Expense API.
 
-## Requirements
+Google sign-in commonly uses **OpenID Connect (OIDC)** on top of OAuth 2.0. OAuth 2.0 is an authorization framework; OIDC adds an identity layer for authenticating users.
 
-- Node.js and npm
-- MongoDB running locally at `mongodb://localhost:27017`
+## Typical server-side flow
 
-The application connects to the `expenseDB` database. Mongoose creates the `expense` collection when needed.
+1. Redirect the user to Google.
+2. User authenticates and consents.
+3. Google redirects to the registered callback with an authorization code.
+4. The application validates the response state.
+5. The server exchanges the code for tokens.
+6. The application validates the ID token and maps the external identity to a local account.
+7. The application establishes its own session or issues its own credential, depending on its design.
 
-## Getting started
+## Key concepts
 
-Install dependencies:
+- Google Cloud project and OAuth client.
+- Authorized redirect URI.
+- Authorization Code flow.
+- Client ID and client secret.
+- Authorization code exchange.
+- ID token versus access token.
+- OIDC identity claims.
+- State and CSRF protection.
+- PKCE.
+- Local application session and authorization.
 
-```sh
-npm install
-```
+## Important distinction
 
-Start the server in watch mode:
+- ID token: communicates authenticated identity to the OIDC client and must be validated.
+- Access token: authorizes access to a resource/API within granted scopes.
+- Application JWT: optional credential issued by your own backend; it is not Google's ID token.
 
-```sh
-npm run nodeserver
-```
+## Project-specific verification
 
-The server listens at [http://localhost:3000](http://localhost:3000).
-
-## API
-
-Expenses have a `name` (string) and an `amount` (number).
-
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/expenses` | Return all expenses |
-| `GET` | `/expenses/:id` | Return the expense with the given MongoDB ID |
-| `POST` | `/expenses` | Create an expense from a JSON request body |
-| `PUT` | `/expenses` | Update the amount for the first expense matching the supplied name |
-| `DELETE` | `/expenses/:id` | Delete the expense with the given MongoDB ID |
-
-### Examples
-
-Create an expense:
-
-```sh
-curl -X POST http://localhost:3000/expenses -H "Content-Type: application/json" -d "{\"name\":\"Groceries\",\"amount\":42.50}"
-```
-
-List expenses:
-
-```sh
-curl http://localhost:3000/expenses
-```
-
-Fetch one expense (replace `EXPENSE_ID` with its MongoDB ID):
-
-```sh
-curl http://localhost:3000/expenses/EXPENSE_ID
-```
-
-Update an expense by name:
-
-```sh
-curl -X PUT http://localhost:3000/expenses -H "Content-Type: application/json" -d "{\"name\":\"Groceries\",\"amount\":48}"
-```
-
-Delete an expense (replace `EXPENSE_ID` with its MongoDB ID):
-
-```sh
-curl -X DELETE http://localhost:3000/expenses/EXPENSE_ID
-```
-
-The server also handles `GET /` with a welcome page. The `/about`, `/contact`, and `/services` routes read HTML files from a `pages` directory.
-
-## Project files
-
-- `nodeserver.js` — HTTP server and route handlers
-- `expensemodel.js` — Mongoose connection and expense schema
-- `package.json` — package metadata and npm scripts
+Google OAuth was implemented on a separate branch, but the exact package, routes, callback URL, scopes, environment-variable names and token/session strategy were not available for verification here. Check the branch source before documenting those details as facts. Never commit real client secrets or tokens.
